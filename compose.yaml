@@ -1,0 +1,30 @@
+services:
+  web:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      DATABASE_URL: postgresql://scanner:${PG_PASSWORD:?Set PG_PASSWORD to a random URL-safe value}@db:5432/policy
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: scanner
+      POSTGRES_DB: policy
+      POSTGRES_PASSWORD: ${PG_PASSWORD:?Set PG_PASSWORD}
+    volumes:
+      - policy:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scanner -d policy"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+volumes:
+  policy:

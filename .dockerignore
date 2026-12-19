@@ -1,0 +1,6 @@
+*
+!dist/
+!dist/**
+!backend/
+!backend/*.py
+!requirements*.txt
