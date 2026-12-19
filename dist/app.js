@@ -31,8 +31,12 @@
   document.querySelectorAll('[data-icon]').forEach(el => el.replaceWith(icon(el.dataset.icon)));
   const setText = (el, name, text) => el.replaceChildren(icon(name), document.createTextNode(text));
   const title = (el, label) => { el.title = label; el.setAttribute('aria-label', label); };
+  // Hosted profiles have independent storage on this device. The offline app
+  // and the extension keep their original keys. No source text is persisted.
+  const profile = document.documentElement.dataset.psAccount;
+  const prefix = profile ? 'ps.v1.' + profile + '.' : 'ps.v1.';
   function read(key, fallback) {
-    try { return JSON.parse(localStorage.getItem('ps.v1.' + key)) ?? fallback; }
+    try { return JSON.parse(localStorage.getItem(prefix + key)) ?? fallback; }
     catch { return fallback; }
   }
   let toastTimer;
@@ -43,7 +47,7 @@
     toastTimer = setTimeout(() => { $('#toast').hidden = true; }, 3300);
   }
   function save(key, value) {
-    try { localStorage.setItem('ps.v1.' + key, JSON.stringify(value)); return true; }
+    try { localStorage.setItem(prefix + key, JSON.stringify(value)); return true; }
     catch { notify('Local storage is unavailable. Changes last for this tab only.'); return false; }
   }
   function theme(dark) {
@@ -508,15 +512,20 @@
   }
   window.addEventListener('hashchange',route);
   window.addEventListener('storage', e => {
-    if (e.key === 'ps.v1.fields' || !e.key) {
+    if (e.key === prefix + 'fields' || !e.key) {
       const updated = read('fields', []);
       fields = Array.isArray(updated) ? updated.filter(n => typeof n === 'string' && keyName.test(n)).slice(0,50) : [];
       renderFields(); invalidate();
     }
-    if (e.key === 'ps.v1.activity' || !e.key) {
+    if (e.key === prefix + 'activity' || !e.key) {
       activity = read('activity',{}); renderActivity();
     }
   });
+  if (profile) {
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) window.location.reload();
+    });
+  }
   window.addEventListener('pagehide', () => {
     if (dirty || literals.length) loadText('');
   });

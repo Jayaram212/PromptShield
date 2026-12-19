@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
-from backend import vercel_owner
+from backend import accounts
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 web = Path(__file__).resolve().parent / "dist"
@@ -12,10 +12,10 @@ web = Path(__file__).resolve().parent / "dist"
 
 @app.middleware("http")
 async def private_scanner(request: Request, call_next):
-    response = await vercel_owner.dispatch(request, call_next, web)
+    response = await accounts.dispatch(request, call_next, web)
     response.headers.update({
         "Content-Security-Policy": (
-            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "default-src 'self'; script-src 'self'; style-src 'self'; "
             "object-src 'none'; connect-src 'none'; base-uri 'none'; "
             "form-action 'self'; frame-ancestors 'none'"
         ),

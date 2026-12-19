@@ -29,6 +29,7 @@ class Hosted(unittest.TestCase):
 
     def setUp(self):
         env = patch.dict(os.environ, {"VERCEL":"1", "PROMPTSHIELD_OWNER":self.setting,
+                                      "FIREBASE_WEB_API_KEY":"", "FIREBASE_PROJECT_ID":"",
                                       "POLICY_DB":"/unavailable/no-file.sqlite3", "DATABASE_URL":""})
         env.start()
         self.addCleanup(env.stop)

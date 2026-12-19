@@ -1,5 +1,7 @@
 # PromptShield
 
+For hosted email registration, verification, password reset and the independent owner login, see [Customer setup](CUSTOMER-SETUP.md).
+
 A developer copies a few lines of configuration into an AI assistant to troubleshoot a failed request. A password, email address and internal IP are easy to overlook. PromptShield marks likely matches locally and prepares a masked draft for review.
 
 ## First run
