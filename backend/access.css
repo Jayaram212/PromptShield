@@ -56,6 +56,23 @@ button{cursor:pointer;border:0}
 .primary:disabled{cursor:progress;opacity:.65}
 .other{margin-top:22px;text-align:center;font-size:14px}
 .other:empty{display:none}
+.account-link,.join,.customer-links>div,.customer-links>span{display:flex;align-items:center;justify-content:center;gap:8px}
+.account-link{min-height:32px;gap:6px;white-space:nowrap}
+.account-link svg{width:18px;height:18px;flex-shrink:0}
+.row .forgot svg{width:16px;height:16px}
+.join,.customer-links>div{flex-wrap:wrap;gap:10px}
+.join .signup,.customer-links .account-link{min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid #ddd5ff;background:#f8f6ff}
+.join .signup:hover,.customer-links .account-link:hover{text-decoration:none;background:#eee9ff;border-color:#a896f8}
+.customer-links>span{font-size:13px;font-weight:600;margin-bottom:12px}
+.customer-links>span::before,.customer-links>span::after{content:"";height:1px;background:var(--line);flex:1}
+.customer-links .account-link{flex:1 0 auto}
+.setup{color:var(--muted);font-size:13px;overflow-wrap:anywhere;text-align:left}
+.setup summary{font-weight:600;cursor:pointer;color:#504775}
+.setup summary:focus-visible{outline:3px solid #927bfa;outline-offset:3px}
+.other .setup{margin-top:14px}
+.other .setup summary{text-align:center}
+.setup ul{padding-left:18px;margin:10px 0}
+.setup li+li{margin-top:6px}
 .mail{width:52px;height:52px;background:#efedff;border-radius:14px;padding:13px;color:var(--violet);margin-bottom:18px}
 [role=alert]{color:#9f2035;background:#fff1f3;border:1px solid #ffced4;padding:10px 14px;border-radius:9px;margin:-8px 0 14px;font-size:14px}
 footer{justify-content:center;gap:7px;font-size:13px;text-align:center;padding:26px 0;flex-shrink:0}
@@ -68,4 +85,4 @@ footer svg{width:16px;height:16px;flex-shrink:0}
   section{padding:36px clamp(20px,6vw,36px)}.sub{font-size:15px;margin-bottom:23px}
   .owner{font-size:13px}footer{font-size:12px}
 }
-@media(max-width:360px){.brand{font-size:18px}.owner{font-size:12px}.row{flex-wrap:wrap}}
+@media(max-width:380px){header{flex-wrap:wrap;gap:6px}.brand{font-size:18px}.owner{font-size:12px}.row{flex-wrap:wrap}.join .signup,.customer-links .account-link{width:100%}}

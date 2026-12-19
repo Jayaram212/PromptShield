@@ -7,7 +7,7 @@ VIEWS = {
     "/signin": ("Welcome back", "Sign in to open your code scanner.", "Sign in"),
     "/owner": ("Owner sign-in", "Use your private PromptShield owner credentials.", "Sign in"),
     "/signup": ("Create your account", "We’ll email you a link to verify your address.", "Create account"),
-    "/forgot-password": ("Reset your password", "Enter the email you use for PromptShield.", "Send reset link"),
+    "/forgot-password": ("Reset your password", "Enter your customer email. This only resets your customer password.", "Send reset link"),
     "/resend-verification": ("Verify your email", "Enter your credentials to request a new link. If you’ve already verified, you’ll sign in.", "Continue"),
     "/check-email": ("Check your inbox", "For a new or unverified account, open the verification link in your email. Then return here to sign in.", None),
     "/reset-sent": ("Check your inbox", "If an account matches your email, you’ll receive a password reset link. Check your spam folder too.", None),
@@ -30,12 +30,32 @@ ILLUSTRATION = """<aside aria-label="How PromptShield works">
 </aside>"""
 
 
+PERSON_PLUS = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-1a7 6 0 0 1 14 0v1M19 7v6m-3-3h6"/></svg>"""
+KEY = """<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3a6.5 6.5 0 1 1-.8 11L9 17H6v3H3v-4l6.6-6.6A6.5 6.5 0 0 1 13 3Z"/><circle cx="17.5" cy="7.5" r="1"/></svg>"""
+SIGNUP = f'<a class="account-link signup" href="/signup">{PERSON_PLUS}Sign up</a>'
+FORGOT = f'<a class="account-link forgot" href="/forgot-password">{KEY}Forgot password?</a>'
+
+
+def _customer_links(paused):
+    caption = "Customer accounts paused" if paused else "Customer accounts"
+    return f"""<nav class="customer-links" aria-label="Customer accounts">
+<span>{caption}</span><div>{SIGNUP}{FORGOT}</div></nav>"""
+
+
+def _setup_details(issues):
+    if not issues:
+        return ""
+    items = "".join(f"<li>{escape(issue)}</li>" for issue in issues)
+    return f"""<details class="setup"><summary>Setup details for the site owner</summary>
+<ul>{items}</ul><p>Update the Production values in Vercel, then redeploy.</p></details>"""
+
+
 def _password(confirm=False, signup=False, reset=False):
     name = "confirm" if confirm else "password"
     label = "Confirm password" if confirm else "Password"
     auto = "new-password" if signup else "current-password"
     length = 'minlength="12" maxlength="128"' if signup else 'maxlength="200"'
-    forgot = '<a href="/forgot-password">Forgot password?</a>' if reset else ""
+    forgot = FORGOT if reset else ""
     help_text = '<small id="tip">Use at least 12 characters.</small>' if signup and not confirm else ""
     hint = 'aria-describedby="tip"' if help_text else ""
     return f"""<div class="field"><div class="row"><label for="{name}">{label}</label>{forgot}</div>
@@ -43,13 +63,18 @@ def _password(confirm=False, signup=False, reset=False):
 <button type="button" class="peek" aria-controls="{name}" aria-label="Show {label.lower()}" hidden>{EYE}</button></div>{help_text}</div>"""
 
 
-def render(view, customers, owner, error="", status=200):
+def render(view, customers, owner, error="", status=200, *, issues=()):
     title, subtitle, action = VIEWS[view]
     signup = view == "/signup"
     where = "/_owner/login" if view == "/owner" else view
     notice = f'<p role="alert">{escape(error)}</p>' if error else ""
-    fields = ""
-    if action:
+    paused = not customers and view != "/owner"
+    if paused:
+        title = {"/signup": "Sign up", "/forgot-password": "Forgot password?",
+                 "/signin": "Customer sign-in"}.get(view, "Customer accounts")
+        subtitle = "Customer access is temporarily paused. Please try again after the site owner finishes setup."
+        body = _setup_details(issues)
+    elif action:
         fields = """<div class="field"><label for="email">Email address</label>
 <input type="email" id="email" name="email" autocomplete="username" spellcheck="false" autocapitalize="none" placeholder="you@company.com" maxlength="254" required></div>"""
         if view != "/forgot-password":
@@ -57,23 +82,30 @@ def render(view, customers, owner, error="", status=200):
         if signup:
             fields += _password(True, True)
         body = f'<form method="post" action="{where}">{fields}<button class="primary" type="submit">{action} {ARROW}</button></form>'
-    elif view == "/setup":
-        body = '<a class="primary" href="/">Try again</a>'
     else:
         body = '<a class="primary" href="/signin">Back to sign in</a>'
     alternate = ""
-    if view == "/signin":
-        alternate = 'New to PromptShield? <a href="/signup">Create account</a>'
+    if view == "/owner":
+        alternate = _customer_links(not customers) + _setup_details(issues)
+    elif paused:
+        if view in {"/setup", "/signin"}:
+            alternate = _customer_links(True)
+        else:
+            alternate = '<a href="/signin">Back to customer sign-in</a>'
+    elif view == "/signin":
+        alternate = f'<div class="join"><span>New to PromptShield?</span>{SIGNUP}</div>'
     elif signup:
         alternate = 'Already registered? <a href="/signin">Sign in</a>'
     elif view in {"/forgot-password", "/resend-verification"}:
         alternate = '<a href="/signin">Back to sign in</a>'
     elif view == "/check-email":
         alternate = 'No email? <a href="/resend-verification">Resend verification</a>'
+    corner = ""
+    if owner and view != "/owner":
+        corner = '<a class="owner" href="/owner">Owner sign-in</a>'
     elif view == "/owner" and customers:
-        alternate = '<a href="/signin">Customer sign-in</a>'
-    corner = '<a class="owner" href="/owner">Owner sign-in</a>' if customers and owner and view != "/owner" else ""
-    emblem = MAIL if view in {"/check-email", "/reset-sent"} else ""
+        corner = '<a class="owner" href="/signin">Customer sign-in</a>'
+    emblem = MAIL if customers and view in {"/check-email", "/reset-sent"} else ""
     return HTMLResponse(f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

@@ -283,6 +283,76 @@ class Customers(unittest.TestCase):
             self.assertEqual(self.client.get("/signup").status_code,503)
             self.assertFalse(self.google.requests)
 
+    def assert_customer_actions(self, html):
+        for path, label in (("/signup", "Sign up"), ("/forgot-password", "Forgot password?")):
+            self.assertEqual(html.count(f'href="{path}"'), 1)
+            link = html.split(f'href="{path}">', 1)[1].split("</a>", 1)[0]
+            self.assertIn('<svg ', link)
+            self.assertIn('aria-hidden="true"', link)
+            self.assertEqual(link.split("</svg>")[-1], label)
+
+    def test_both_sign_in_pages_link_to_customer_forms(self):
+        with patch.dict(os.environ, {"PROMPTSHIELD_OWNER": owner.make_owner(TEST_EMAIL, self.password)}):
+            for path in ("/", "/owner", "/signin"):
+                self.assert_customer_actions(self.client.get(path).text)
+            self.assert_customer_actions(self.post("/_owner/login", password="wrong").text)
+            for path in ("/signup", "/forgot-password"):
+                result = self.client.get(path)
+                self.assertEqual(result.status_code, 200)
+                self.assertIn(f'<form method="post" action="{path}">', result.text)
+                self.assertNotIn("/_owner/login", result.text)
+                self.assertNotIn("FIREBASE_WEB_API_KEY", result.text)
+
+    def test_without_provider_links_stay_visible_without_taking_credentials(self):
+        record = owner.make_owner(TEST_EMAIL, self.password)
+        for record_value in (record, ""):
+            with patch.dict(os.environ, {"PROMPTSHIELD_OWNER": record_value, "FIREBASE_WEB_API_KEY": ""}):
+                for path in ("/", "/signin", "/owner"):
+                    html = self.client.get(path).text
+                    self.assert_customer_actions(html)
+                    self.assertIn("FIREBASE_WEB_API_KEY is missing", html)
+                    self.assertNotIn("FIREBASE_PROJECT_ID", html)
+                    self.assertNotIn(record, html)
+                for path in ("/signin", "/signup", "/forgot-password", "/resend-verification"):
+                    for result in (self.client.get(path), self.post(path)):
+                        self.assertEqual(result.status_code, 503)
+                        self.assertNotIn("<form", result.text)
+                        self.assertNotIn(self.password, result.text)
+                        self.assertNotIn("location", result.headers)
+                        self.assertNotIn("set-cookie", result.headers)
+                for path in ("/reset-sent", "/check-email"):
+                    self.assertNotIn("Check your inbox", self.client.get(path).text)
+                self.assertIn(self.client.get("/engine.js").status_code, (401, 503))
+        self.assertFalse(self.google.requests)
+
+    def test_setting_format_diagnostics_never_echo_supplied_values(self):
+        for name, value in (("FIREBASE_PROJECT_ID", "123456798765"),
+                            ("FIREBASE_PROJECT_ID", "projectId: 'example-site', projectId: 'second-site'"),
+                            ("FIREBASE_WEB_API_KEY", "<b>private key text</b>"),
+                            ("FIREBASE_WEB_API_KEY", 'projectId: "' + ENV["FIREBASE_WEB_API_KEY"] + '"')):
+            with patch.dict(os.environ, {name: value}):
+                result = self.client.get("/signup")
+                self.assertEqual(result.status_code, 503)
+                self.assertIn(name + " has an invalid format", result.text)
+                self.assertNotIn(value, result.text)
+                self.assertNotIn(ENV["FIREBASE_WEB_API_KEY"], result.text)
+        self.assertFalse(self.google.requests)
+
+    def test_firebase_config_lines_and_quoted_values(self):
+        key = ENV["FIREBASE_WEB_API_KEY"]
+        for project, api in ((f'  "{PROJECT}", ', f"'{key}'"),
+                             (f'projectId: "{PROJECT}",', f'"apiKey": "{key}",')):
+            with patch.dict(os.environ, {"FIREBASE_PROJECT_ID": project, "FIREBASE_WEB_API_KEY": api}):
+                provider, issues = customers.configuration()
+                self.assertFalse(issues)
+                self.assertEqual(provider.project, PROJECT)
+                self.assertEqual(provider.api_key, key)
+                self.assert_customer_actions(self.client.get("/").text)
+        with patch.dict(os.environ, {"FIREBASE_PROJECT_ID": project, "FIREBASE_WEB_API_KEY": api}):
+            self.assertEqual(self.verified().status_code, 303)
+            self.assertEqual(self.post("/forgot-password").headers["location"], "/reset-sent")
+            self.assertEqual(self.google.outbox[-1], ("PASSWORD_RESET", TEST_EMAIL))
+
     def test_public_assets_are_allowlisted(self):
         for name in ("access.js","access.css","sans.ttf","bold.ttf","mono.ttf","brand.svg"):
             self.assertEqual(self.client.get("/auth-assets/"+name).status_code,200)

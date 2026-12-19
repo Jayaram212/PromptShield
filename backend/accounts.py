@@ -58,6 +58,9 @@ async def _auth_post(request, path, host, provider, record, page):
         return PlainTextResponse("Use the form on this site.", 403)
     if path in {"/signout", "/_owner/logout"}:
         return _clear(RedirectResponse("/", 303))
+    if path in POST and not provider:
+        # A stale customer form must never become an owner sign-in attempt.
+        return page(path, status=503)
     is_owner = path == "/_owner/login"
     if not ((is_owner and record) or (provider and path in POST)):
         return PlainTextResponse("Method not allowed.", 405)
@@ -126,24 +129,28 @@ async def dispatch(request, call_next, web):
         return FileResponse(directory / filename, media_type=mime)
 
     record = owner.setting()
-    provider = customers.configured()
+    provider, issues = customers.configuration()
 
     def page(view, error="", status=200):
-        return auth_pages.render(view, bool(provider), bool(record), error, status)
+        return auth_pages.render(view, bool(provider), bool(record), error, status, issues=issues)
 
-    if not provider and not record:
-        if method in GET and path in PUBLIC | {"/", "/index.html", "/owner"}:
-            return page("/setup", status=503)
-        return PlainTextResponse("Accounts are not configured.", 503)
     if method == "POST":
         return await _auth_post(request, path, host, provider, record, page)
     if method not in GET:
         return PlainTextResponse("Method not allowed.", 405)
+    if path in PUBLIC:
+        if provider:
+            return page(path)
+        # Never display 'Check your inbox' or redirect to a different login when
+        # the customer provider is unavailable.
+        return page(path if path in POST else "/setup", status=503)
+    if not provider and not record:
+        if path in {"/", "/index.html", "/owner"}:
+            return page("/setup", status=503)
+        return PlainTextResponse("Accounts are not configured.", 503)
     if path == "/owner" and record:
         return page(path)
-    if path in PUBLIC and provider:
-        return page(path)
-    if path in PUBLIC | {"/owner"}:
+    if path == "/owner":
         return RedirectResponse("/", 303)
 
     home = path in {"/", "/index.html"}

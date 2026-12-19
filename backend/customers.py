@@ -41,13 +41,37 @@ class Account:
     auth_time: int
 
 
-def configured():
-    project = os.getenv("FIREBASE_PROJECT_ID", "").strip()
-    api_key = os.getenv("FIREBASE_WEB_API_KEY", "").strip()
-    if (re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project)
-            and re.fullmatch(r"AIza[A-Za-z0-9_-]{35}", api_key)):
-        return Firebase(project, api_key)
-    return None
+def _web_value(name, field):
+    """Allow a raw value, a quoted value or one matching Firebase Config line."""
+    raw = os.getenv(name, "").strip()
+    # Never interpret a script or search a multi-project blob for a usable value.
+    if not raw or len(raw) > 256:
+        return raw
+    value = raw.removesuffix(",").strip()
+    if ":" in value:
+        label, value = value.split(":", 1)
+        if label.strip() not in (field, '"' + field + '"', "'" + field + "'"):
+            return raw
+        value = value.strip()
+    if len(value) >= 2 and value[0] in ('"', "'") and value[-1] == value[0]:
+        value = value[1:-1].strip()
+    return value
+
+
+def configuration():
+    """Return the provider or safe, fixed diagnostics. Never include setting values."""
+    project = _web_value("FIREBASE_PROJECT_ID", "projectId")
+    api_key = _web_value("FIREBASE_WEB_API_KEY", "apiKey")
+    issues = []
+    if not project:
+        issues.append("FIREBASE_PROJECT_ID is missing. Copy projectId from your Firebase web app.")
+    elif not re.fullmatch(r"[a-z][a-z0-9-]{4,28}[a-z0-9]", project):
+        issues.append("FIREBASE_PROJECT_ID has an invalid format. Use the lowercase projectId from Config.")
+    if not api_key:
+        issues.append("FIREBASE_WEB_API_KEY is missing. Copy apiKey from your Firebase web app.")
+    elif not re.fullmatch(r"AIza[A-Za-z0-9_-]{35}", api_key):
+        issues.append("FIREBASE_WEB_API_KEY has an invalid format. Check that apiKey starts with AIza and has 39 characters.")
+    return (None, tuple(issues)) if issues else (Firebase(project, api_key), ())
 
 
 async def keys_for(kid):
