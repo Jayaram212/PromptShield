@@ -6,7 +6,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import Response
 from fastapi.staticfiles import StaticFiles
 
-from .policy import fields
+from backend.policy import fields
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 web = Path(__file__).resolve().parents[1] / "dist"

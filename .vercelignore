@@ -1,0 +1,15 @@
+tests/
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.sqlite3
+*.db
+.env
+.env.*
+*.pem
+*.key
+.openai/
+examples/
+tools/
+extension/
