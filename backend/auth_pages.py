@@ -81,7 +81,7 @@ def render(view, customers, owner, error="", status=200, *, issues=()):
             fields += _password(signup=signup, reset=view == "/signin")
         if signup:
             fields += _password(True, True)
-        body = f'<form method="post" action="{where}">{fields}<button class="primary" type="submit">{action} {ARROW}</button></form>'
+        body = f'<form method="post" action="{where}">{fields}<button class="primary" type="submit">{action}</button></form>'
     else:
         body = '<a class="primary" href="/signin">Back to sign in</a>'
     alternate = ""
@@ -117,6 +117,6 @@ def render(view, customers, owner, error="", status=200, *, issues=()):
 <main>{ILLUSTRATION}
 <section aria-labelledby="heading"><div class="panel">{emblem}<h1 id="heading">{escape(title)}</h1>
 <p class="sub">{escape(subtitle)}</p>{notice}{body}
-<div class="other">{alternate}</div></div></section></main>
+<div class="other">{alternate}</div><a href="/guest/" class="guest-link">Continue as guest</a></div></section></main>
 <footer><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></svg>
 Code is scanned locally in your browser.</footer></body></html>""", status_code=status)

@@ -6,7 +6,7 @@ from urllib.parse import parse_qs
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 
-from backend import auth_pages, customers, vercel_owner as owner
+from backend import public_scanner, auth_pages, customers, vercel_owner as owner
 
 GET = {"GET", "HEAD"}
 PUBLIC = {"/signin", "/signup", "/check-email", "/resend-verification", "/forgot-password", "/reset-sent"}
@@ -154,6 +154,7 @@ async def dispatch(request, call_next, web):
         return RedirectResponse("/", 303)
 
     home = path in {"/scanner", "/index.html"}
+    uid = None
     profile = None
     if record and owner._valid(request.cookies.get(owner.COOKIE, ""), record[2], host):
         profile = "owner"
@@ -161,8 +162,9 @@ async def dispatch(request, call_next, web):
         token = request.cookies[customers.COOKIE]
         try:
             account = await provider.identify(token)
-            if account and account.verified and (not home or await provider.active(token, account)):
+            if account and account.verified and ((not home and path != "/policy.js") or await provider.active(token, account)):
                 profile = provider.profile(account)
+                uid = account.uid
         except customers.Unavailable:
             return page("/signin", UNAVAILABLE, 503) if home else PlainTextResponse(UNAVAILABLE, 503)
     if not profile:
@@ -180,10 +182,14 @@ async def dispatch(request, call_next, web):
         html = (web / "index.html").read_text(encoding="utf-8")
         html = html.replace('<html lang="en">', f'<html lang="en" data-ps-account="{profile}">', 1)
         html = html.replace("form-action 'none'", "form-action 'self'").replace('content="no-referrer"', 'content="same-origin"')
+        html = html.replace('href="#scanner"><img', 'href="/"><img',1)
         html = html.replace('<div class="tools">', '<div class="tools"><form method="post" action="/signout"><button class="btn light">Sign out</button></form>', 1)
         return HTMLResponse(html)
     if path == "/api/health":
         return JSONResponse({"status": "ok", "policy": "static"})
     if path == "/policy.js":
+        managed = public_scanner.team_policy(uid,profile=="owner")
+        if managed is not None:
+            return managed
         return FileResponse(web / "policy.js", media_type="application/javascript")
     return await call_next(request)

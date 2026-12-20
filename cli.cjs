@@ -30,10 +30,11 @@ if (args.includes('--help')) {
   const input = new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
   const result = scan(input,{fields});
   if (check) {
-    console.log(JSON.stringify({matches:result.hits.length,types:result.counts}));
-    process.exitCode = result.hits.length ? 1 : 0;
+    console.log(JSON.stringify({matches:result.hits.length,types:result.counts,...(result.warnings.length?{instructionWarnings:result.warnings.length}:{})}));
+    process.exitCode = (result.hits.length || result.warnings.length) ? 1 : 0;
   } else {
     process.stdout.write(result.masked);
+    if(result.warnings.length)console.error('Possible prompt injection. Review flagged instructions in the original.');
     console.error('Review the masked text before sharing. Pattern matching can miss sensitive details.');
   }
 })().catch(() => {

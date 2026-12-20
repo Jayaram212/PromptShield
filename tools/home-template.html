@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptShield | Mask secrets in code before sharing with AI</title>
+<meta name="description" content="Find API keys, passwords and personal details in code, logs and configuration files. Review a masked copy right in your browser before you share it.">
+<meta name="theme-color" content="#ffffff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PromptShield">
+<meta property="og:title" content="PromptShield | Share your code. Keep secrets private.">
+<meta property="og:description" content="Mask sensitive data in your browser before sharing code with an AI assistant or support team.">
+<!-- public metadata -->
+<link rel="icon" href="/auth-assets/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/homepage.css">
+<script defer src="/guest/engine.js"></script>
+<script defer src="/homepage.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="wrap header-row">
+<a class="brand" href="#top"><img src="/auth-assets/brand.svg" width="35" height="39" alt="">PromptShield</a>
+<nav class="primary-nav" id="menu" aria-label="Main">
+ <a href="#how">How it works</a><a href="#detection">Detection rules</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+</nav>
+<div class="account"><a href="/signin" class="login">Sign in</a><a class="btn primary compact" href="/signup">Create account</a>
+<button id="menu-toggle" type="button" aria-label="Navigation" aria-controls="menu" aria-expanded="false" hidden>{{AlignLeft}}</button></div>
+</div></header>
+<main id="content">
+<section class="lead" aria-labelledby="hero-title">
+<div class="wrap hero">
+<div class="pitch">
+<div class="eyebrow">{{ShieldCheck}} Developer privacy tool</div>
+<h1 id="hero-title">Share your code.<br><span>Keep secrets private.</span></h1>
+<p>Find and mask API keys, passwords and personal details before pasting code into an AI chat or support ticket.</p>
+<div class="actions"><a class="btn primary" href="/guest/">{{ScanLine}} Open scanner</a>
+<a class="btn secondary" href="#example" id="try">{{SquareTerminal}} Try live demo</a></div>
+<p class="note">{{LockKeyhole}} No login needed. Your code stays in your browser.</p>
+</div>
+<div class="stage" id="example">
+<div class="editor" aria-label="Live masking demo">
+<div class="filebar"><div role="group" aria-label="Fictional sample files">
+<button type="button" data-sample="0" aria-pressed="true">{{FileCode2}}.env</button><button type="button" data-sample="1" aria-pressed="false">{{CodeXml}}client.py</button><button type="button" data-sample="2" aria-pressed="false">{{FileText}}app.log</button></div>
+<button id="copy-sample" aria-label="Copy masked sample" title="Copy masked sample" type="button" hidden>{{Copy}}</button></div>
+<div class="pieces">
+<pre id="demo-lines" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<pre id="demo-output" tabindex="0" aria-label="Masked sample">APP_ENV=<b>production</b>
+ADMIN_EMAIL=<mark>[EMAIL_1]</mark>
+
+DB_HOST=<mark>[IP_ADDRESS_1]</mark>
+DB_PORT=<b>5432</b>
+DB_PASSWORD="<mark>[PASSWORD_1]</mark>"
+
+API_KEY=<mark>[API_KEY_1]</mark></pre>
+<textarea id="demo-input" wrap="off" maxlength="10000" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Edit the fictional sample" hidden></textarea>
+</div>
+<div class="editor-foot"><div class="toggle" role="group" aria-label="Compare text"><button id="original" aria-pressed="false">Original</button><button id="masked" aria-pressed="true">Masked</button></div>
+<span id="demo-status" role="status">{{CircleCheck}} <span>4 values masked</span></span></div>
+</div>
+<div class="demo-help"><span id="hint">Select Original to edit a fictional sample.</span><button type="button" id="reset-demo" hidden>{{RotateCcw}} Reset</button></div>
+</div>
+</div></section>
+<section class="how wrap" id="how" aria-labelledby="how-title">
+<h2 id="how-title">How it works</h2>
+<div class="steps">
+ <article><span class="symbol">{{FileUp}}</span><h3>Paste or import</h3>
+ <p>Open the scanner and paste a snippet or drop a text file into the editor. Scan it with <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.</p></article>
+ <article><span class="symbol">{{SearchCheck}}</span><h3>Review each match</h3>
+ <p>Jump to a flagged line, check its replacement and mark it reviewed. Select any sensitive text the rules missed.</p></article>
+ <article><span class="symbol">{{Copy}}</span><h3>Share the masked copy</h3>
+ <p>Check the full result, then copy it or download a text file. Your original file stays unchanged.</p></article>
+</div>
+</section>
+<section class="rules" id="detection" aria-labelledby="detect-title"><div class="wrap catalog">
+<div class="catalog-copy"><h2 id="detect-title">What gets masked?</h2>
+<p>Check common credentials, personal details and unfamiliar tokens. Expand a category for examples and limitations.</p>
+<div class="custom">{{Braces}}<div><h3>Use your own field names</h3><p>Add a field such as <code>TENANT_ID</code> under Rules. Its value becomes <code>[CUSTOM_1]</code>.</p></div></div></div>
+<div class="rulebox">
+<details open><summary>{{KeyRound}} API keys and cloud credentials</summary><p>Recognizes common OpenAI, Anthropic, Gemini, Google Cloud, AWS, GitHub and Stripe formats, plus labeled API keys and passwords.</p><code>API_KEY=[API_KEY_1]</code></details>
+<details><summary>{{Database}} Connections and network details</summary><p>Masks URL credentials, common IPv4 and IPv6 addresses, and private IPs. Review hostnames manually.</p><code>DB_HOST=[IP_ADDRESS_1]</code></details>
+<details><summary>{{FileKey}} Access tokens and private keys</summary><p>Checks bearer tokens, JWT-like strings, and PEM or OpenSSH private key blocks. A token split across variables may be missed.</p><code>Authorization: Bearer [TOKEN_1]</code></details>
+<details><summary>{{UserRound}} Personal and payment data</summary><p>Looks for email addresses, labeled phone numbers, customer IDs, some English street addresses and card-like numbers that pass the Luhn checksum.</p><code>EMAIL=[EMAIL_1]</code></details>
+<details><summary>{{Fingerprint}} Unknown tokens and custom rules</summary><p>Long, varied strings can be flagged as possible secrets. Some harmless IDs look similar. Add custom field names for private identifiers.</p><code>REF=[OPAQUE_1]</code></details>
+<details><summary>{{ShieldAlert}} Suspicious instructions</summary><p>Flags certain requests to override instructions or reveal secrets. Review these lines yourself. The scanner keeps the flagged wording in the output.</p></details>
+</div>
+</div></section>
+<section class="formats wrap" aria-label="Supported formats and tools">
+<div><h3>Text files you can scan</h3><p>.env, JSON, YAML, Python, JavaScript, logs and other UTF-8 text</p></div>
+<div><h3>Where you can paste the result</h3><p>ChatGPT, Claude, Gemini, support tickets and code reviews</p></div>
+</section>
+<section class="wrap privacy" id="privacy" aria-labelledby="privacy-title">
+<div><span class="symbol">{{LockKeyhole}}</span><h2 id="privacy-title">What stays on your device</h2>
+<p>PromptShield runs detection in the browser. Your snippets stay in the current tab. Clear the editor when you finish.</p>
+<a href="/guest/" class="btn primary">{{ScanLine}} Open scanner</a></div>
+<ul class="safelist">
+<li>{{EyeOff}}<div><h3>Hide your source when presenting</h3><p>Show the masked result without displaying the original editor or file name. Check for missed secrets before sharing your screen.</p></div></li>
+<li>{{ListChecks}}<div><h3>Export a review report</h3><p>Download a JSON summary of finding types, line numbers and review status. It excludes your code, file names and matched values.</p></div></li>
+<li>{{ChartColumn}}<div><h3>Control local activity</h3><p>See seven days of counts in Activity. Clear these totals whenever you want, or pause recording new scans.</p></div></li>
+</ul>
+</section>
+<section class="faq" id="faq" aria-labelledby="faq-title"><div class="wrap questions">
+<h2 id="faq-title">Frequently asked questions</h2>
+<div class="answers">
+<details><summary>Does my code go to an AI service?</summary><p>No. JavaScript scans your input in this tab. You decide what to copy and where to send it. The website uses the network for page loads and account access.</p></details>
+<details><summary>What if a secret is missed?</summary><p>Select the value in the source and choose <strong>Mask selection</strong>. PromptShield replaces every exact occurrence. Always review the full output for unusual formats or secrets split across lines.</p></details>
+<details><summary>What files can I check?</summary><p>Use UTF-8 text such as .env, JSON, Python, JavaScript or logs. Each scan supports up to 100,000 UTF-16 code units, 4,000 lines and 1,500 findings. Split larger files into smaller sections.</p></details>
+<details><summary>What does the browser remember?</summary><p>This device keeps your theme, custom field names, activity preference and recent counts. Review checkmarks disappear when you change or rescan the document. Downloads and clipboard history are controlled by your device.</p></details>
+<details><summary>What if I already shared a real key?</summary><p>Revoke or rotate it through the service that issued it. Report the exposure through your team’s security process and review recent use of the credential.</p></details>
+</div></div></section>
+<section class="wrap resources" id="resources"><h2>Resources</h2>
+<div class="resources-grid">
+<details id="docs"><summary>{{BookOpen}} Documentation</summary>
+<p>Open the guest scanner, paste code and let Live scan run. Use Rules for field names, Batch to scan up to 20 files and Overview for counts. In the scanner, select Restore a reply to fill placeholders from the current scan. Use only the reply for that scan.</p>
+<p>Input risk starts with the highest severity and increases by five per additional finding or instruction warning, up to 15 extra points. The score is a review aid. Check the output yourself before sharing it.</p></details>
+<details id="policy"><summary>{{Shield}} Privacy policy</summary><p>Code, detection results and restored replies remain in this tab unless you copy or download them. Local storage keeps settings, field names and optional daily totals. Clear activity in Overview and use your browser’s site settings to remove other stored data.</p><p>Hosting providers handle requests and associated connection data. Customer sign-in uses Firebase Authentication through the application server. Sessions use secure cookies. A configured team policy uses verified account IDs to select field rules. Guest scans do not use that policy. Downloads and clipboard history may persist on your device.</p></details>
+<details id="terms"><summary>{{FileText}} Terms of use</summary><p>Only scan text you have permission to process. You are responsible for reviewing the result and following your organization’s rules. The scanner can miss secrets and flag harmless values. Keep original files for execution. Avoid posting sensitive material in feedback.</p></details>
+<details id="feedback"><summary>{{Mail}} Contact and feedback</summary><p>Use the project’s public GitHub issue tracker for suggestions and reproducible bugs. Include a fictional example and your browser version. Never post passwords, real snippets or private security reports.</p><a href="https://github.com/Jayaram212/PromptShield/issues/new" target="_blank" rel="noopener noreferrer">Open a GitHub issue</a></details>
+<details id="changes"><summary>{{Activity}} Changelog</summary><p><strong>2.0</strong> adds guest mode, automatic scans, input risk scores, multi-file review, local restoration, expanded rules and a security overview.</p><p><strong>1.2</strong> introduced customer sign-in, email verification and password recovery alongside the owner login.</p></details>
+<details id="limitations"><summary>{{CircleAlert}} Detection limitations</summary><p>Names, custom formats, encoded data, international addresses and split secrets can escape detection. Random identifiers and version numbers can produce false alarms. The scanner cannot revoke credentials, supervise other apps or guarantee that an AI prompt is safe.</p></details>
+</div></section></main>
+<footer class="wrap"><a class="brand" href="#top"><img src="/auth-assets/brand.svg" width="27" height="30" alt="">PromptShield</a>
+<nav aria-label="Account and support"><a href="/signin">Sign in</a><a href="/signup">Sign up</a><a href="/forgot-password">Forgot password?</a><a href="/owner">Owner sign-in</a></nav></footer>
+</body></html>

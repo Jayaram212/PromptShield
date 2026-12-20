@@ -1,0 +1,3 @@
+#!/bin/sh
+# Optional local hook. The checked-in directory must be present in this repository.
+exec node "$(dirname "$0")/check-staged.cjs"

@@ -9,7 +9,8 @@ from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 BASE = Path(__file__).parent
 DOCUMENT = (BASE / "homepage.html").read_text(encoding="utf-8")
 STYLES = (BASE / "homepage.css").read_bytes()
-ROUTES = {"/", "/homepage.css", "/robots.txt", "/sitemap.xml"}
+SCRIPT = (BASE / "homepage.js").read_bytes()
+ROUTES = {"/homepage.js", "/", "/homepage.css", "/robots.txt", "/sitemap.xml"}
 ORIGINAL_HOST = "promptshield-beige.vercel.app"
 DOMAIN = re.compile(r"(?=.{1,253}\Z)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}")
 
@@ -31,6 +32,8 @@ def public_origin(request):
 
 def public_response(request):
     path = request.url.path
+    if path == "/homepage.js":
+        return Response(SCRIPT, media_type="application/javascript")
     if path == "/homepage.css":
         return Response(STYLES, media_type="text/css")
     origin = public_origin(request)

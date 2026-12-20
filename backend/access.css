@@ -86,3 +86,6 @@ footer svg{width:16px;height:16px;flex-shrink:0}
   .owner{font-size:13px}footer{font-size:12px}
 }
 @media(max-width:380px){header{flex-wrap:wrap;gap:6px}.brand{font-size:18px}.owner{font-size:12px}.row{flex-wrap:wrap}.join .signup,.customer-links .account-link{width:100%}}
+
+.guest-link{display:block;text-align:center;margin-top:18px;font-size:15px;color:#504687}
+.primary{font-weight:700}.primary:focus-visible{outline-offset:4px}

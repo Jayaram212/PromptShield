@@ -1,0 +1,8 @@
+{
+ "name":"PromptShield • Check current AI draft",
+ "manifest_version":3,"version":"2.0.0","minimum_chrome_version":"110",
+ "description":"Manually check the visible draft in a supported chat before you send. Only counts return to the popup.",
+ "permissions":["activeTab","scripting"],
+ "action":{"default_popup":"popup.html","default_title":"Check an AI draft"},
+ "content_security_policy":{"extension_pages":"default-src 'self'; connect-src 'none'; script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"}
+}

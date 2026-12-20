@@ -1,0 +1,8 @@
+{
+ "name":"promptshield-review","displayName":"PromptShield Review","publisher":"promptshield-local",
+ "version":"2.0.0","description":"Preview masked code in a new, unsaved document. No network or clipboard access.",
+ "engines":{"vscode":"^1.85.0"},"main":"./extension.js","categories":["Other"],
+ "activationEvents":["onCommand:promptshield.review"],"capabilities":{"untrustedWorkspaces":{"supported":true}},
+ "contributes":{"commands":[{"command":"promptshield.review","title":"PromptShield: Preview Masked Code"}],
+ "menus":{"editor/context":[{"command":"promptshield.review","when":"editorTextFocus","group":"9_cutcopypaste@50"}]}}
+}

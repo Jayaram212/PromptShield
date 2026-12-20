@@ -4,66 +4,127 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptShield | Mask secrets in code before sharing with AI</title>
-<meta name="description" content="Find and mask API keys, passwords and email addresses in code, logs and configuration files. PromptShield scans in your browser so you can review what you share.">
-<meta name="theme-color" content="#fafaff">
+<meta name="description" content="Find API keys, passwords and personal details in code, logs and configuration files. Review a masked copy right in your browser before you share it.">
+<meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PromptShield">
-<meta property="og:title" content="PromptShield | Mask secrets in code before sharing with AI">
-<meta property="og:description" content="Review sensitive values and replace them with clear placeholders in your browser.">
+<meta property="og:title" content="PromptShield | Share your code. Keep secrets private.">
+<meta property="og:description" content="Mask sensitive data in your browser before sharing code with an AI assistant or support team.">
 <!-- public metadata -->
 <link rel="icon" href="/auth-assets/brand.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/homepage.css">
+<script defer src="/guest/engine.js"></script>
+<script defer src="/homepage.js"></script>
 </head>
-<body>
-<header class="wrap">
-<a class="brand" href="/"><img src="/auth-assets/brand.svg" width="34" height="38" alt="">PromptShield</a>
-<nav aria-label="Main"><a class="anchor" href="#how">How it works</a><a class="anchor" href="#privacy">Privacy</a><a class="login" href="/signin">Sign in <span aria-hidden="true">↗</span></a></nav>
-</header>
-<main>
-<section class="hero wrap" aria-labelledby="title">
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="wrap header-row">
+<a class="brand" href="#top"><img src="/auth-assets/brand.svg" width="35" height="39" alt="">PromptShield</a>
+<nav class="primary-nav" id="menu" aria-label="Main">
+ <a href="#how">How it works</a><a href="#detection">Detection rules</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+</nav>
+<div class="account"><a href="/signin" class="login">Sign in</a><a class="btn primary compact" href="/signup">Create account</a>
+<button id="menu-toggle" type="button" aria-label="Navigation" aria-controls="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/></svg></button></div>
+</div></header>
+<main id="content">
+<section class="lead" aria-labelledby="hero-title">
+<div class="wrap hero">
 <div class="pitch">
-<h1 id="title">Share your code.<br><span>Keep secrets private.</span></h1>
-<p>PromptShield finds API keys, passwords and personal details in code and logs. Mask them in your browser before sharing a snippet with an AI assistant.</p>
-<div class="actions">
-<a class="button" href="/signup">Create account <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
-<a class="secondary" href="/scanner">Open scanner</a>
+<div class="eyebrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg> Developer privacy tool</div>
+<h1 id="hero-title">Share your code.<br><span>Keep secrets private.</span></h1>
+<p>Find and mask API keys, passwords and personal details before pasting code into an AI chat or support ticket.</p>
+<div class="actions"><a class="btn primary" href="/guest/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Open scanner</a>
+<a class="btn secondary" href="#example" id="try"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg> Try live demo</a></div>
+<p class="note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg> No login needed. Your code stays in your browser.</p>
 </div>
+<div class="stage" id="example">
+<div class="editor" aria-label="Live masking demo">
+<div class="filebar"><div role="group" aria-label="Fictional sample files">
+<button type="button" data-sample="0" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m5 16-3 3 3 3"/><path d="m9 22 3-3-3-3"/></svg>.env</button><button type="button" data-sample="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>client.py</button><button type="button" data-sample="2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>app.log</button></div>
+<button id="copy-sample" aria-label="Copy masked sample" title="Copy masked sample" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div>
+<div class="pieces">
+<pre id="demo-lines" aria-hidden="true">1
+2
+3
+4
+5
+6
+7
+8</pre>
+<pre id="demo-output" tabindex="0" aria-label="Masked sample">APP_ENV=<b>production</b>
+ADMIN_EMAIL=<mark>[EMAIL_1]</mark>
+
+DB_HOST=<mark>[IP_ADDRESS_1]</mark>
+DB_PORT=<b>5432</b>
+DB_PASSWORD="<mark>[PASSWORD_1]</mark>"
+
+API_KEY=<mark>[API_KEY_1]</mark></pre>
+<textarea id="demo-input" wrap="off" maxlength="10000" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" aria-label="Edit the fictional sample" hidden></textarea>
 </div>
-<div class="stage">
-<div class="demo">
-<div class="file"><i></i><i></i><i></i><b>service.env</b><span>Sample</span></div>
-<fieldset>
-<legend>Compare the original and masked example</legend>
-<input type="radio" name="example" id="before"><label for="before">Original</label>
-<input type="radio" name="example" id="after" checked><label for="after">Masked</label>
-<div class="code">
-<div><small>1</small>APP_ENV=<b>production</b></div>
-<div><small>2</small>DB_PORT=<b>5432</b></div>
-<div><small>3</small>API_KEY=<del>demo_key_482</del><ins>[API_KEY_1]</ins></div>
-<div><small>4</small>EMAIL=<del>dev@example.org</del><ins>[EMAIL_1]</ins></div>
-<div><small>5</small>PASSWORD=<del>example_only</del><ins>[PASSWORD_1]</ins></div>
+<div class="editor-foot"><div class="toggle" role="group" aria-label="Compare text"><button id="original" aria-pressed="false">Original</button><button id="masked" aria-pressed="true">Masked</button></div>
+<span id="demo-status" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> <span>4 values masked</span></span></div>
 </div>
-<div class="result"><span class="masked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>3 sensitive values masked</span>
-<span class="raw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.2"/></svg>3 sample values exposed</span></div>
-</fieldset>
+<div class="demo-help"><span id="hint">Select Original to edit a fictional sample.</span><button type="button" id="reset-demo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Reset</button></div>
 </div>
-</div>
-</section>
-<section class="wrap steps" id="how" aria-labelledby="how-title">
-<h2 id="how-title">How it works</h2>
-<div class="columns">
-<article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
-<h3>Scan a snippet</h3><p>Sign in, then paste code or open a configuration file. The scanner checks the text on your device.</p></article>
-<article><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>
-<h3>Review the matches</h3><p>Check each highlighted value. Select and mask any sensitive text the scanner missed.</p></article>
-<article><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg>
-<h3>Copy the masked code</h3><p>Preview the placeholders in context. Copy the version you’ve reviewed into your AI chat or support ticket.</p></article>
 </div></section>
-<section class="wrap privacy" id="privacy" aria-labelledby="privacy-title">
-<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 6 5 9 8 11 3-2 8-5 8-11V5Z"/><path d="m8 12 3 3 5-6"/></svg>
-<h2 id="privacy-title">Your code stays in your browser.</h2></div>
-<p>PromptShield uses Firebase for customer accounts. The scanner processes your snippets locally and keeps preferences and activity counts in this browser. Always check the result before sharing.</p>
+<section class="how wrap" id="how" aria-labelledby="how-title">
+<h2 id="how-title">How it works</h2>
+<div class="steps">
+ <article><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg></span><h3>Paste or import</h3>
+ <p>Open the scanner and paste a snippet or drop a text file into the editor. Scan it with <kbd>Ctrl</kbd> + <kbd>Enter</kbd>.</p></article>
+ <article><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 11 2 2 4-4"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></span><h3>Review each match</h3>
+ <p>Jump to a flagged line, check its replacement and mark it reviewed. Select any sensitive text the rules missed.</p></article>
+ <article><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></span><h3>Share the masked copy</h3>
+ <p>Check the full result, then copy it or download a text file. Your original file stays unchanged.</p></article>
+</div>
 </section>
-</main>
-<footer class="wrap"><span>PromptShield</span><nav aria-label="Accounts"><a href="/signin">Sign in</a><a href="/forgot-password">Forgot password?</a><a href="/owner">Owner sign-in</a></nav></footer>
+<section class="rules" id="detection" aria-labelledby="detect-title"><div class="wrap catalog">
+<div class="catalog-copy"><h2 id="detect-title">What gets masked?</h2>
+<p>Check common credentials, personal details and unfamiliar tokens. Expand a category for examples and limitations.</p>
+<div class="custom"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg><div><h3>Use your own field names</h3><p>Add a field such as <code>TENANT_ID</code> under Rules. Its value becomes <code>[CUSTOM_1]</code>.</p></div></div></div>
+<div class="rulebox">
+<details open><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></svg> API keys and cloud credentials</summary><p>Recognizes common OpenAI, Anthropic, Gemini, Google Cloud, AWS, GitHub and Stripe formats, plus labeled API keys and passwords.</p><code>API_KEY=[API_KEY_1]</code></details>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></svg> Connections and network details</summary><p>Masks URL credentials, common IPv4 and IPv6 addresses, and private IPs. Review hostnames manually.</p><code>DB_HOST=[IP_ADDRESS_1]</code></details>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M4 12v6"/><path d="M4 14h2"/><path d="M9.65 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v4"/><circle cx="4" cy="20" r="2"/></svg> Access tokens and private keys</summary><p>Checks bearer tokens, JWT-like strings, and PEM or OpenSSH private key blocks. A token split across variables may be missed.</p><code>Authorization: Bearer [TOKEN_1]</code></details>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg> Personal and payment data</summary><p>Looks for email addresses, labeled phone numbers, customer IDs, some English street addresses and card-like numbers that pass the Luhn checksum.</p><code>EMAIL=[EMAIL_1]</code></details>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg> Unknown tokens and custom rules</summary><p>Long, varied strings can be flagged as possible secrets. Some harmless IDs look similar. Add custom field names for private identifiers.</p><code>REF=[OPAQUE_1]</code></details>
+<details><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg> Suspicious instructions</summary><p>Flags certain requests to override instructions or reveal secrets. Review these lines yourself. The scanner keeps the flagged wording in the output.</p></details>
+</div>
+</div></section>
+<section class="formats wrap" aria-label="Supported formats and tools">
+<div><h3>Text files you can scan</h3><p>.env, JSON, YAML, Python, JavaScript, logs and other UTF-8 text</p></div>
+<div><h3>Where you can paste the result</h3><p>ChatGPT, Claude, Gemini, support tickets and code reviews</p></div>
+</section>
+<section class="wrap privacy" id="privacy" aria-labelledby="privacy-title">
+<div><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="16" r="1"/><rect x="3" y="10" width="18" height="12" rx="2"/><path d="M7 10V7a5 5 0 0 1 10 0v3"/></svg></span><h2 id="privacy-title">What stays on your device</h2>
+<p>PromptShield runs detection in the browser. Your snippets stay in the current tab. Clear the editor when you finish.</p>
+<a href="/guest/" class="btn primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg> Open scanner</a></div>
+<ul class="safelist">
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg><div><h3>Hide your source when presenting</h3><p>Show the masked result without displaying the original editor or file name. Check for missed secrets before sharing your screen.</p></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></svg><div><h3>Export a review report</h3><p>Download a JSON summary of finding types, line numbers and review status. It excludes your code, file names and matched values.</p></div></li>
+<li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg><div><h3>Control local activity</h3><p>See seven days of counts in Activity. Clear these totals whenever you want, or pause recording new scans.</p></div></li>
+</ul>
+</section>
+<section class="faq" id="faq" aria-labelledby="faq-title"><div class="wrap questions">
+<h2 id="faq-title">Frequently asked questions</h2>
+<div class="answers">
+<details><summary>Does my code go to an AI service?</summary><p>No. JavaScript scans your input in this tab. You decide what to copy and where to send it. The website uses the network for page loads and account access.</p></details>
+<details><summary>What if a secret is missed?</summary><p>Select the value in the source and choose <strong>Mask selection</strong>. PromptShield replaces every exact occurrence. Always review the full output for unusual formats or secrets split across lines.</p></details>
+<details><summary>What files can I check?</summary><p>Use UTF-8 text such as .env, JSON, Python, JavaScript or logs. Each scan supports up to 100,000 UTF-16 code units, 4,000 lines and 1,500 findings. Split larger files into smaller sections.</p></details>
+<details><summary>What does the browser remember?</summary><p>This device keeps your theme, custom field names, activity preference and recent counts. Review checkmarks disappear when you change or rescan the document. Downloads and clipboard history are controlled by your device.</p></details>
+<details><summary>What if I already shared a real key?</summary><p>Revoke or rotate it through the service that issued it. Report the exposure through your team’s security process and review recent use of the credential.</p></details>
+</div></div></section>
+<section class="wrap resources" id="resources"><h2>Resources</h2>
+<div class="resources-grid">
+<details id="docs"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg> Documentation</summary>
+<p>Open the guest scanner, paste code and let Live scan run. Use Rules for field names, Batch to scan up to 20 files and Overview for counts. In the scanner, select Restore a reply to fill placeholders from the current scan. Use only the reply for that scan.</p>
+<p>Input risk starts with the highest severity and increases by five per additional finding or instruction warning, up to 15 extra points. The score is a review aid. Check the output yourself before sharing it.</p></details>
+<details id="policy"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Privacy policy</summary><p>Code, detection results and restored replies remain in this tab unless you copy or download them. Local storage keeps settings, field names and optional daily totals. Clear activity in Overview and use your browser’s site settings to remove other stored data.</p><p>Hosting providers handle requests and associated connection data. Customer sign-in uses Firebase Authentication through the application server. Sessions use secure cookies. A configured team policy uses verified account IDs to select field rules. Guest scans do not use that policy. Downloads and clipboard history may persist on your device.</p></details>
+<details id="terms"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Terms of use</summary><p>Only scan text you have permission to process. You are responsible for reviewing the result and following your organization’s rules. The scanner can miss secrets and flag harmless values. Keep original files for execution. Avoid posting sensitive material in feedback.</p></details>
+<details id="feedback"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg> Contact and feedback</summary><p>Use the project’s public GitHub issue tracker for suggestions and reproducible bugs. Include a fictional example and your browser version. Never post passwords, real snippets or private security reports.</p><a href="https://github.com/Jayaram212/PromptShield/issues/new" target="_blank" rel="noopener noreferrer">Open a GitHub issue</a></details>
+<details id="changes"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg> Changelog</summary><p><strong>2.0</strong> adds guest mode, automatic scans, input risk scores, multi-file review, local restoration, expanded rules and a security overview.</p><p><strong>1.2</strong> introduced customer sign-in, email verification and password recovery alongside the owner login.</p></details>
+<details id="limitations"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg> Detection limitations</summary><p>Names, custom formats, encoded data, international addresses and split secrets can escape detection. Random identifiers and version numbers can produce false alarms. The scanner cannot revoke credentials, supervise other apps or guarantee that an AI prompt is safe.</p></details>
+</div></section></main>
+<footer class="wrap"><a class="brand" href="#top"><img src="/auth-assets/brand.svg" width="27" height="30" alt="">PromptShield</a>
+<nav aria-label="Account and support"><a href="/signin">Sign in</a><a href="/signup">Sign up</a><a href="/forgot-password">Forgot password?</a><a href="/owner">Owner sign-in</a></nav></footer>
 </body></html>

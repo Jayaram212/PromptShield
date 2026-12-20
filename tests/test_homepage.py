@@ -34,9 +34,9 @@ class PublicHome(unittest.TestCase):
         self.assertIn(f'rel="canonical" href="{ORIGIN}/"', r.text)
         self.assertIn('name="google-site-verification" content="sample_token_demo"', r.text)
         self.assertIn("Share your code.", r.text)
-        for needle in ('<form', 'type="password"', "engine.js", 'data-ps-account', ENV['FIREBASE_WEB_API_KEY']):
+        for needle in ('<form', 'type="password"', 'src="/engine.js"', 'data-ps-account', ENV['FIREBASE_WEB_API_KEY']):
             self.assertNotIn(needle, r.text)
-        for p in ("/signup", "/signin", "/scanner", "/forgot-password"):
+        for p in ("/signup", "/signin", "/guest/", "/forgot-password"):
             self.assertIn(f'href="{p}"', r.text)
         self.assertIn('Sitemap: '+ORIGIN+'/sitemap.xml', self.client.get("/robots.txt").text)
         data = ElementTree.fromstring(self.client.get("/sitemap.xml").content)

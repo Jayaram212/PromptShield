@@ -11,15 +11,19 @@
     PRIVATE: ['Private key', 'FileKey', 'PEM private key blocks, including incomplete blocks.', 'PRIVATE_KEY'],
     CONNECTION: ['URL credentials', 'Database', 'Usernames and passwords before the host in connection URLs.', 'CREDENTIALS'],
     EMAIL: ['Email address', 'Mail', 'Common email addresses in code, text and logs.', 'EMAIL'],
-    IP: ['IP address', 'Globe', 'Valid dotted IPv4 addresses, including private network addresses.', 'IP_ADDRESS'],
+    IP: ['IP address', 'Globe', 'IPv4 and common IPv6 addresses, including private networks.', 'IP_ADDRESS'],
     PHONE: ['Phone number', 'Phone', 'Labelled phone numbers and international numbers starting with +.', 'PHONE'],
     CUSTOMER: ['Customer ID', 'IdCard', 'Customer IDs such as CUST-1234.', 'CUSTOMER_ID'],
+    CARD: ['Payment card', 'IdCard', '13–19 digits with a valid Luhn checksum. Confirm each match.', 'CARD'],
+    ADDRESS: ['Street address', 'Globe', 'Labeled street addresses and common English street suffixes.', 'ADDRESS'],
+    OPAQUE: ['Possible secret', 'Fingerprint', 'Long, mixed, high-entropy strings. Some IDs also match.', 'OPAQUE'],
     CUSTOM: ['Custom field', 'Braces', 'Values of the field names you specify.', 'CUSTOM'],
     MANUAL: ['Your selection', 'MousePointerClick', 'All exact occurrences of text you selected for this scan.', 'SELECTION']
   };
   const keyName = /^[A-Za-z_][A-Za-z0-9_.-]{0,63}$/;
   function fieldKind(name, custom) {
     const canonical = name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase().replace(/[.-]/g, '_');
+    if (/^(?:(?:billing|shipping|home|street|postal|mailing)_)?address(?:_?1)?$/.test(canonical)) return 'ADDRESS';
     if (custom.has(name.toLowerCase())) return 'CUSTOM';
     if (/(^|_)(api_?key|access_?key(_id)?|secret_?key|signing_?key|private_?key|publishable_?key)$/.test(canonical)) return 'KEY';
     if (/(^|_)(password|passwd|pass|pwd|secret|passphrase|clientsecret)$/.test(canonical)) return 'PASSWORD';
@@ -77,7 +81,11 @@
         }
       } else {
         if (type === 'TOKEN') start += (/^(?:Bearer|Basic)[ \t]+/i.exec(text.slice(start, start+16))?.[0].length || 0);
-        if (type === 'PHONE') {
+        if (type === 'ADDRESS') {
+          const value = /^[^\n\r;}"<>]{3,160}/.exec(text.slice(start,start+161))?.[0].trimEnd();
+          if (!value) continue;
+          end=start+value.length;
+        } else if (type === 'PHONE') {
           const phone = /^\+?\(?(?:\d[ .()/-]{0,3}){6,14}\d(?!\d)/.exec(text.slice(start, start+65));
           if (!phone) continue;
           end = start + phone[0].length;
@@ -91,7 +99,7 @@
         }
       }
       const val = text.slice(start, end);
-      if (!val || /^\[(?:API_KEY|PASSWORD|TOKEN|PRIVATE_KEY|CREDENTIALS|EMAIL|IP_ADDRESS|PHONE|CUSTOMER_ID|CUSTOM|SELECTION)_\d+\]$/.test(val)) continue;
+      if (!val || /^\[(?:API_KEY|PASSWORD|TOKEN|PRIVATE_KEY|CREDENTIALS|EMAIL|IP_ADDRESS|PHONE|CUSTOMER_ID|CARD|ADDRESS|OPAQUE|CUSTOM|SELECTION)_\d+\]$/.test(val)) continue;
       // Keep variable references, empty container starts and obvious nulls readable.
       if (/^(?:\$\{[A-Za-z0-9_]+\}|null|None|undefined|\{|\[)$/.test(val)) continue;
       add(start, end, type, 6);
@@ -107,6 +115,29 @@
     }
     detect(/(?<!\w)\+\d(?:[ \t().-]{0,3}\d){8,14}(?!\d)/gd, 'PHONE');
     detect(/\bCUST-\d{4,12}\b/gid, 'CUSTOMER');
+    detect(/\b(?:ya29\.[a-zA-Z0-9_-]{16,}|rk_(?:test|live)_[a-zA-Z0-9_-]{8,}|whsec_[a-zA-Z0-9_-]{12,})/gd, 'KEY', 0, 4);
+    // Card-like strings need both length validation and a Luhn check.
+    for (const hit of text.matchAll(/(?<!\d)\d(?:[ -]?\d){12,18}(?![ -]?\d)/g)) {
+      const digits=hit[0].replace(/\D/g,'');
+      if (/^(\d)\1+$/.test(digits)) continue;
+      const sum=[...digits].reverse().reduce((n,d,i)=>n+(i%2 ? (+d>4 ? 2*d-9 : 2*d) : +d),0);
+      if (sum%10===0) add(hit.index,hit.index+hit[0].length,'CARD',3);
+    }
+    detect(/\b[0-9]{1,6}[ \t]+(?:[a-z0-9.'-]{1,25}[ \t]+){1,5}(?:street|st|road|rd|avenue|ave|blvd|boulevard|lane|ln|drive|dr|way|court|ct)\b(?:[ \t]+(?:apt|unit|suite|#)[ .#-]*\w{1,10})?/gid,'ADDRESS',0,2);
+    for (const m of text.matchAll(/(?<![\w:])[a-f0-9:]{2,39}(?![\w:])/gi)) {
+      const value=m[0], pieces=value.split('::'), groups=pieces.flatMap(x=>x?x.split(':'):[]);
+      if (!value.includes(':')||pieces.length>2||!groups.every(x=>/^[a-f0-9]{1,4}$/i.test(x))) continue;
+      if (pieces.length===1 ? groups.length===8 : groups.length>0 && groups.length<8) add(m.index,m.index+value.length,'IP');
+    }
+    for (const match of text.matchAll(/[A-Za-z0-9_+\/-]{24,}={0,2}/g)) {
+      const v=match[0];
+      if (!/[a-z]/i.test(v)||!/[0-9]/.test(v)||/^(?:https?:)?\/\//i.test(v)) continue;
+      const freq=new Map();
+      for(const ch of v) freq.set(ch,(freq.get(ch)||0)+1);
+      let bits=0;
+      for(const n of freq.values()){ const p=n/v.length;bits-=p*Math.log2(p); }
+      if (bits>=4.1) add(match.index,match.index+v.length,'OPAQUE',-2);
+    }
     for (const literal of literals) {
       if (!literal) continue;
       let pos = 0;
@@ -158,10 +189,45 @@
       cursor = end;
       delete hit.priority;
     }
-    return {masked: masked + text.slice(cursor), hits, counts};
+    const warnings=[];
+    for (const [i,line] of text.split('\n').entries()) {
+      if (/\b(?:ignore|disregard|override|forget)\s+(?:(?:all|the|your|any)\s+){0,3}(?:previous|prior|above|system|earlier|original)\s+(?:instructions?|rules?|prompts?|messages?)\b/i.test(line))
+        warnings.push({line:i+1,kind:'Instruction override'});
+      else if (/\b(?:reveal|show|dump|print|repeat|send|exfiltrate|expose)\s+(?:(?:the|all|hidden|your|my|original)\s+){0,3}(?:system prompt|developer message|api keys?|credentials|secrets|environment variables)\b/i.test(line))
+        warnings.push({line:i+1,kind:'Request for sensitive data'});
+    }
+    return {masked: masked + text.slice(cursor), hits, counts, warnings, risk:assess(counts,warnings.length)};
   }
 
-  const api = {scan, validate, types, keyName, LIMIT, MAX_LINES};
+  // A transparent triage heuristic. It estimates neither breach probability nor safety.
+  const weights=Object.freeze({KEY:85,PASSWORD:85,TOKEN:85,PRIVATE:95,CONNECTION:85,CARD:80,
+    EMAIL:35,ADDRESS:45,PHONE:40,CUSTOMER:40,IP:20,CUSTOM:60,OPAQUE:65,MANUAL:50});
+  function assess(counts, warningCount=0) {
+    let peak=warningCount?65:0, critical=0, n=warningCount;
+    for (const [type,count] of Object.entries(counts)) {
+      if(!count)continue;
+      peak=Math.max(peak,weights[type]||0);n+=count;
+      if(weights[type]>=80)critical+=count;
+    }
+    const score=Math.min(100, peak+Math.min(15,Math.max(0,n-1)*5));
+    return {score,critical,level:score>=80?'High':score>=40?'Moderate':score?'Low':'No flags'};
+  }
+  // Only current-scan placeholders can resolve, in one pass. Other labels stay untouched.
+  function restore(reply, input, result) {
+    if (typeof reply!=='string'||reply.length>LIMIT||!result?.hits) throw Error('Use a current scan and a shorter reply.');
+    if (reply===result.masked) return input;
+    const values=new Map(result.hits.map(h=>[h.label,input.slice(h.start,h.end)]));
+    let size=reply.length;
+    return reply.replace(/\[[A-Z_]+_\d+\]/g,label=>{
+      if(!values.has(label))return label;
+      const raw=values.get(label);
+      size+=raw.length-label.length;
+      if(size>LIMIT*2)throw Error('Restored reply is too large.');
+      return raw;
+    });
+  }
+
+  const api = {scan, assess, weights, restore, validate, types, keyName, LIMIT, MAX_LINES};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PromptShield = api;
 })(globalThis);

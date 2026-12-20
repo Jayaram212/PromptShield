@@ -8,7 +8,7 @@ EXT = ROOT / "extension"
 ARCHIVE = WEB / "promptshield-extension.zip"
 
 def pack():
-    files = [WEB / x for x in ("index.html", "styles.css", "app.js", "engine.js", "icons.js", "policy.js")]
+    files = [WEB / x for x in ("index.html", "styles.css", "app.js", "engine.js", "workbench.js", "icons.js", "policy.js")]
     files += list((WEB / "assets").glob("*"))
     entries = {p.relative_to(WEB).as_posix(): p for p in files}
     entries.update({p.name:p for p in EXT.iterdir() if p.suffix in {".json",".js",".png"}})
