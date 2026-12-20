@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PromptShield | Mask secrets in code before sharing with AI</title>
+<meta name="author" content="Patchineelam Venkata Jayaram">
 <meta name="description" content="Find API keys, passwords and personal details in code, logs and configuration files. Review a masked copy right in your browser before you share it.">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:type" content="website">
@@ -16,12 +17,12 @@
 <script defer src="/guest/engine.js"></script>
 <script defer src="/homepage.js"></script>
 </head>
-<body id="top">
+<body id="top" itemscope itemtype="https://schema.org/WebSite">
 <a class="skip" href="#content">Skip to content</a>
 <header><div class="wrap header-row">
-<a class="brand" href="#top"><img src="/auth-assets/brand.svg" width="35" height="39" alt="">PromptShield</a>
+<a class="brand" href="#top"><img src="/auth-assets/brand.svg" width="35" height="39" alt=""><span itemprop="name">PromptShield</span></a>
 <nav class="primary-nav" id="menu" aria-label="Main">
- <a href="#how">How it works</a><a href="#detection">Detection rules</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a>
+ <a href="#how">How it works</a><a href="#detection">Detection rules</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a><a href="#founder">Founder</a>
 </nav>
 <div class="account"><a href="/signin" class="login">Sign in</a><a class="btn primary compact" href="/signup">Create account</a>
 <button id="menu-toggle" type="button" aria-label="Navigation" aria-controls="menu" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 5H3"/><path d="M15 12H3"/><path d="M17 19H3"/></svg></button></div>
@@ -114,6 +115,21 @@ API_KEY=<mark>[API_KEY_1]</mark></pre>
 <details><summary>What does the browser remember?</summary><p>This device keeps your theme, custom field names, activity preference and recent counts. Review checkmarks disappear when you change or rescan the document. Downloads and clipboard history are controlled by your device.</p></details>
 <details><summary>What if I already shared a real key?</summary><p>Revoke or rotate it through the service that issued it. Report the exposure through your team’s security process and review recent use of the credential.</p></details>
 </div></div></section>
+<section class="founder" id="founder" aria-labelledby="founder-name" itemprop="creator" itemscope itemtype="https://schema.org/Person">
+  <div class="wrap founder-layout">
+    <div class="founder-person">
+      <span class="monogram" aria-hidden="true">PVJ</span>
+      <div>
+        <h2 id="founder-name" itemprop="name">Patchineelam Venkata Jayaram</h2>
+        <p class="founder-role" itemprop="jobTitle">Founder &amp; Developer</p>
+      </div>
+    </div>
+    <div class="founder-story">
+      <p>Jayaram built PromptShield to help developers explain bugs without exposing credentials. When you share a database configuration, for example, you can keep the port number visible and mask the password right in your browser.</p>
+      <a href="https://github.com/Jayaram212/PromptShield" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg> View PromptShield on GitHub</a>
+    </div>
+  </div>
+</section>
 <section class="wrap resources" id="resources"><h2>Resources</h2>
 <div class="resources-grid">
 <details id="docs"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg> Documentation</summary>
@@ -125,6 +141,7 @@ API_KEY=<mark>[API_KEY_1]</mark></pre>
 <details id="changes"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></svg> Changelog</summary><p><strong>2.0</strong> adds guest mode, automatic scans, input risk scores, multi-file review, local restoration, expanded rules and a security overview.</p><p><strong>1.2</strong> introduced customer sign-in, email verification and password recovery alongside the owner login.</p></details>
 <details id="limitations"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg> Detection limitations</summary><p>Names, custom formats, encoded data, international addresses and split secrets can escape detection. Random identifiers and version numbers can produce false alarms. The scanner cannot revoke credentials, supervise other apps or guarantee that an AI prompt is safe.</p></details>
 </div></section></main>
-<footer class="wrap"><a class="brand" href="#top"><img src="/auth-assets/brand.svg" width="27" height="30" alt="">PromptShield</a>
+<footer class="wrap"><div class="byline"><a class="brand" href="#top"><img src="/auth-assets/brand.svg" width="27" height="30" alt="">PromptShield</a>
+<p>Created by <a href="#founder" rel="author">Patchineelam Venkata Jayaram</a></p></div>
 <nav aria-label="Account and support"><a href="/signin">Sign in</a><a href="/signup">Sign up</a><a href="/forgot-password">Forgot password?</a><a href="/owner">Owner sign-in</a></nav></footer>
 </body></html>
