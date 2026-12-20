@@ -143,7 +143,7 @@ class Customers(unittest.TestCase):
         return self.post("/signin")
 
     def test_signup_without_owner_key_and_guest_lock(self):
-        self.assertIn('href="/signup"',self.client.get("/").text)
+        self.assertIn('href="/signup"',self.client.get("/scanner").text)
         for path in ("/signin","/signup","/forgot-password","/resend-verification","/check-email","/reset-sent"):
             response = self.client.get(path)
             self.assertEqual(response.status_code,200)
@@ -164,11 +164,11 @@ class Customers(unittest.TestCase):
         self.assertEqual(len(self.google.outbox), 2)
         self.google.users[TEST_EMAIL]["verified"] = True
         result = self.post("/signin")
-        self.assertEqual(result.headers["location"],"/")
+        self.assertEqual(result.headers["location"],"/scanner")
         for flag in ("HttpOnly","Secure","SameSite=lax","Path=/"):
             self.assertIn(flag,result.headers["set-cookie"])
         self.assertNotIn(owner.COOKIE,self.client.cookies)
-        home=self.client.get("/")
+        home=self.client.get("/scanner")
         self.assertIn("Code scanner",home.text)
         self.assertNotIn(TEST_EMAIL,home.text)
         self.assertNotIn(self.password,home.text)
@@ -246,7 +246,7 @@ class Customers(unittest.TestCase):
     def test_deactivated_accounts_lose_access_on_reload(self):
         self.verified()
         self.google.disabled=True
-        self.assertIn("Welcome back",self.client.get("/").text)
+        self.assertIn("Welcome back",self.client.get("/scanner").text)
         self.assertNotIn(customers.COOKIE,self.client.cookies)
         self.google.disabled=False
         self.google.valid_since=int(time.time())+5
@@ -254,7 +254,7 @@ class Customers(unittest.TestCase):
 
     def test_profile_separation(self):
         self.verified()
-        profile=lambda:re.search('data-ps-account="([a-f0-9]+)"',self.client.get("/").text)[1]
+        profile=lambda:re.search('data-ps-account="([a-f0-9]+)"',self.client.get("/scanner").text)[1]
         first=profile()
         second_email="second@example.org"
         self.post("/signup",email=second_email)
@@ -267,19 +267,19 @@ class Customers(unittest.TestCase):
     def test_owner_and_customer_are_independent(self):
         private=secrets.token_urlsafe(24)
         with patch.dict(os.environ,{"PROMPTSHIELD_OWNER":owner.make_owner(TEST_EMAIL,private)}):
-            self.assertIn('href="/owner"',self.client.get("/").text)
+            self.assertIn('href="/owner"',self.client.get("/scanner").text)
             self.verified()
             self.assertEqual(self.post("/_owner/login").status_code,401)
             self.assertNotIn(owner.COOKIE,self.client.cookies)
             self.assertEqual(self.post("/_owner/login",password=private).status_code,303)
-            self.assertIn('data-ps-account="owner"',self.client.get("/").text)
+            self.assertIn('data-ps-account="owner"',self.client.get("/scanner").text)
             self.assertNotIn(customers.COOKIE,self.client.cookies)
             self.post("/signin")
             self.assertNotIn(owner.COOKIE,self.client.cookies)
 
     def test_configuration_fails_closed(self):
         with patch.dict(os.environ,{"FIREBASE_PROJECT_ID":""}):
-            self.assertEqual(self.client.get("/").status_code,503)
+            self.assertEqual(self.client.get("/scanner").status_code,503)
             self.assertEqual(self.client.get("/signup").status_code,503)
             self.assertFalse(self.google.requests)
 
@@ -293,7 +293,7 @@ class Customers(unittest.TestCase):
 
     def test_both_sign_in_pages_link_to_customer_forms(self):
         with patch.dict(os.environ, {"PROMPTSHIELD_OWNER": owner.make_owner(TEST_EMAIL, self.password)}):
-            for path in ("/", "/owner", "/signin"):
+            for path in ("/scanner", "/owner", "/signin"):
                 self.assert_customer_actions(self.client.get(path).text)
             self.assert_customer_actions(self.post("/_owner/login", password="wrong").text)
             for path in ("/signup", "/forgot-password"):
@@ -307,7 +307,7 @@ class Customers(unittest.TestCase):
         record = owner.make_owner(TEST_EMAIL, self.password)
         for record_value in (record, ""):
             with patch.dict(os.environ, {"PROMPTSHIELD_OWNER": record_value, "FIREBASE_WEB_API_KEY": ""}):
-                for path in ("/", "/signin", "/owner"):
+                for path in ("/scanner", "/signin", "/owner"):
                     html = self.client.get(path).text
                     self.assert_customer_actions(html)
                     self.assertIn("FIREBASE_WEB_API_KEY is missing", html)
@@ -347,7 +347,7 @@ class Customers(unittest.TestCase):
                 self.assertFalse(issues)
                 self.assertEqual(provider.project, PROJECT)
                 self.assertEqual(provider.api_key, key)
-                self.assert_customer_actions(self.client.get("/").text)
+                self.assert_customer_actions(self.client.get("/scanner").text)
         with patch.dict(os.environ, {"FIREBASE_PROJECT_ID": project, "FIREBASE_WEB_API_KEY": api}):
             self.assertEqual(self.verified().status_code, 303)
             self.assertEqual(self.post("/forgot-password").headers["location"], "/reset-sent")

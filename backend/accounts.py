@@ -82,7 +82,7 @@ async def _auth_post(request, path, host, provider, record, page):
         token = await run_in_threadpool(owner.issue, record, host, email, password)
         if not token:
             return page(view, LOGIN, 401)
-        response = RedirectResponse("/", 303)
+        response = RedirectResponse("/scanner", 303)
         response.delete_cookie(customers.COOKIE, path="/", secure=True, httponly=True, samesite="lax")
         _cookie(response, owner.COOKIE, token, owner.TTL)
         return response
@@ -102,7 +102,7 @@ async def _auth_post(request, path, host, provider, record, page):
         token, seconds = await provider.authenticate(email, password, resend)
         if token is None:
             return RedirectResponse("/check-email", 303)
-        response = RedirectResponse("/", 303)
+        response = RedirectResponse("/scanner", 303)
         response.delete_cookie(owner.COOKIE, path="/", secure=True, httponly=True, samesite="lax")
         _cookie(response, customers.COOKIE, token, seconds)
         return response
@@ -145,7 +145,7 @@ async def dispatch(request, call_next, web):
         # the customer provider is unavailable.
         return page(path if path in POST else "/setup", status=503)
     if not provider and not record:
-        if path in {"/", "/index.html", "/owner"}:
+        if path in {"/scanner", "/index.html", "/owner"}:
             return page("/setup", status=503)
         return PlainTextResponse("Accounts are not configured.", 503)
     if path == "/owner" and record:
@@ -153,7 +153,7 @@ async def dispatch(request, call_next, web):
     if path == "/owner":
         return RedirectResponse("/", 303)
 
-    home = path in {"/", "/index.html"}
+    home = path in {"/scanner", "/index.html"}
     profile = None
     if record and owner._valid(request.cookies.get(owner.COOKIE, ""), record[2], host):
         profile = "owner"

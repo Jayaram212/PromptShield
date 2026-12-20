@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PromptShield | Mask secrets in code before sharing with AI</title>
+<meta name="description" content="Find and mask API keys, passwords and email addresses in code, logs and configuration files. PromptShield scans in your browser so you can review what you share.">
+<meta name="theme-color" content="#fafaff">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PromptShield">
+<meta property="og:title" content="PromptShield | Mask secrets in code before sharing with AI">
+<meta property="og:description" content="Review sensitive values and replace them with clear placeholders in your browser.">
+<!-- public metadata -->
+<link rel="icon" href="/auth-assets/brand.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/homepage.css">
+</head>
+<body>
+<header class="wrap">
+<a class="brand" href="/"><img src="/auth-assets/brand.svg" width="34" height="38" alt="">PromptShield</a>
+<nav aria-label="Main"><a class="anchor" href="#how">How it works</a><a class="anchor" href="#privacy">Privacy</a><a class="login" href="/signin">Sign in <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main>
+<section class="hero wrap" aria-labelledby="title">
+<div class="pitch">
+<h1 id="title">Share your code.<br><span>Keep secrets private.</span></h1>
+<p>PromptShield finds API keys, passwords and personal details in code and logs. Mask them in your browser before sharing a snippet with an AI assistant.</p>
+<div class="actions">
+<a class="button" href="/signup">Create account <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+<a class="secondary" href="/scanner">Open scanner</a>
+</div>
+</div>
+<div class="stage">
+<div class="demo">
+<div class="file"><i></i><i></i><i></i><b>service.env</b><span>Sample</span></div>
+<fieldset>
+<legend>Compare the original and masked example</legend>
+<input type="radio" name="example" id="before"><label for="before">Original</label>
+<input type="radio" name="example" id="after" checked><label for="after">Masked</label>
+<div class="code">
+<div><small>1</small>APP_ENV=<b>production</b></div>
+<div><small>2</small>DB_PORT=<b>5432</b></div>
+<div><small>3</small>API_KEY=<del>demo_key_482</del><ins>[API_KEY_1]</ins></div>
+<div><small>4</small>EMAIL=<del>dev@example.org</del><ins>[EMAIL_1]</ins></div>
+<div><small>5</small>PASSWORD=<del>example_only</del><ins>[PASSWORD_1]</ins></div>
+</div>
+<div class="result"><span class="masked"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>3 sensitive values masked</span>
+<span class="raw"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3v.2"/></svg>3 sample values exposed</span></div>
+</fieldset>
+</div>
+</div>
+</section>
+<section class="wrap steps" id="how" aria-labelledby="how-title">
+<h2 id="how-title">How it works</h2>
+<div class="columns">
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>
+<h3>Scan a snippet</h3><p>Sign in, then paste code or open a configuration file. The scanner checks the text on your device.</p></article>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10l2 2 4-4"/></svg>
+<h3>Review the matches</h3><p>Check each highlighted value. Select and mask any sensitive text the scanner missed.</p></article>
+<article><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5V4a1 1 0 0 0-1-1H6a3 3 0 0 0-3 3v8a1 1 0 0 0 1 1h1"/></svg>
+<h3>Copy the masked code</h3><p>Preview the placeholders in context. Copy the version you’ve reviewed into your AI chat or support ticket.</p></article>
+</div></section>
+<section class="wrap privacy" id="privacy" aria-labelledby="privacy-title">
+<div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 6 5 9 8 11 3-2 8-5 8-11V5Z"/><path d="m8 12 3 3 5-6"/></svg>
+<h2 id="privacy-title">Your code stays in your browser.</h2></div>
+<p>PromptShield uses Firebase for customer accounts. The scanner processes your snippets locally and keeps preferences and activity counts in this browser. Always check the result before sharing.</p>
+</section>
+</main>
+<footer class="wrap"><span>PromptShield</span><nav aria-label="Accounts"><a href="/signin">Sign in</a><a href="/forgot-password">Forgot password?</a><a href="/owner">Owner sign-in</a></nav></footer>
+</body></html>

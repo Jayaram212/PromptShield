@@ -56,23 +56,23 @@ class Hosted(unittest.TestCase):
     def test_private_even_without_platform_variables(self):
         with patch.dict(os.environ, {}, clear=True):
             with TestClient(self.app) as client:
-                self.assertEqual(client.get("/").status_code, 503)
+                self.assertEqual(client.get("/scanner").status_code, 503)
                 self.assertEqual(client.get("/app.js").status_code, 503)
 
     def test_missing_web_assets(self):
         self.assertEqual(self.login().status_code, 303)
         with patch.object(importlib.import_module("app"), "web", ROOT / "missing-test-dir"):
-            self.assertEqual(self.client.get("/").status_code, 503)
+            self.assertEqual(self.client.get("/scanner").status_code, 503)
             self.assertEqual(self.client.get("/policy.js").status_code, 503)
 
     def test_missing_setting_locked(self):
         for value in ("", "invalid"):
             with patch.dict(os.environ, {"PROMPTSHIELD_OWNER":value}):
-                self.assertEqual(self.client.get("/").status_code,503)
+                self.assertEqual(self.client.get("/scanner").status_code,503)
                 self.assertEqual(self.client.get("/app.js").status_code,503)
 
     def test_guest(self):
-        page=self.client.get("/")
+        page=self.client.get("/scanner")
         self.assertEqual(page.status_code,200)
         self.assertIn('type="password"',page.text)
         self.assertNotIn("engine.js",page.text)
@@ -84,7 +84,7 @@ class Hosted(unittest.TestCase):
         self.assertEqual(response.status_code,303)
         self.assertIn("HttpOnly",response.headers["set-cookie"])
         self.assertIn("Secure",response.headers["set-cookie"])
-        home=self.client.get("/")
+        home=self.client.get("/scanner")
         self.assertIn('Sign out',home.text)
         self.assertIn("Code scanner",home.text)
         self.assertIn("no-store",home.headers["cache-control"])

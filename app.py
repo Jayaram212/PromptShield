@@ -4,7 +4,7 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 
-from backend import accounts
+from backend import accounts, homepage
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 web = Path(__file__).resolve().parent / "dist"
@@ -12,7 +12,12 @@ web = Path(__file__).resolve().parent / "dist"
 
 @app.middleware("http")
 async def private_scanner(request: Request, call_next):
-    response = await accounts.dispatch(request, call_next, web)
+    if request.method in {"GET", "HEAD"} and request.url.path in homepage.ROUTES:
+        response = homepage.public_response(request)
+        response.headers.setdefault("X-Robots-Tag", "noindex, noarchive")
+    else:
+        response = await accounts.dispatch(request, call_next, web)
+        response.headers["X-Robots-Tag"] = "noindex, noarchive"
     response.headers.update({
         "Content-Security-Policy": (
             "default-src 'self'; script-src 'self'; style-src 'self'; "
@@ -22,7 +27,6 @@ async def private_scanner(request: Request, call_next):
         "Referrer-Policy": "same-origin",
         "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
         "X-Content-Type-Options": "nosniff",
-        "X-Robots-Tag": "noindex, noarchive",
         "Cache-Control": "private, no-store",
         "Vercel-CDN-Cache-Control": "no-store",
     })
